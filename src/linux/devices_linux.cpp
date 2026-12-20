@@ -205,6 +205,8 @@ std::vector<DeviceStatus> PollAllDevices() {
     PollAula(ctx);           // AULA / MCHOSE wireless keyboards
     PollNinjutso(ctx);       // Sora V2 / Ten on their 1K receivers
     PollRapoo(ctx);          // Rapoo VT gaming mice (passive status reports)
+    // Standard Linux sources cover devices without a vendor-specific protocol.
+    PollLinuxPower(ctx);
     return DedupeByKey(std::move(ctx.out));
 }
 

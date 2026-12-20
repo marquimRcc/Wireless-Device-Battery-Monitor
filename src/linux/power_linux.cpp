@@ -921,16 +921,16 @@ void PollGenericHid(PollContext& ctx) {
 }
 
 void PollLinuxPower(PollContext& ctx) {
-    // Tier 1: /sys/class/power_supply/*
-    PollSysfsPowerSupply(ctx);
-
 #if HAVE_GIO_DBUS
-    // Tier 2: UPower D-Bus (org.freedesktop.UPower)
-    PollUPowerDbus(ctx);
-
-    // Tier 3: BlueZ D-Bus (org.bluez)
+    // Prefer live BlueZ readings for Bluetooth devices. Some kernels expose a
+    // stale 0% hid power_supply entry alongside a current BlueZ percentage.
     PollBluezDbus(ctx);
+    PollUPowerDbus(ctx);
 #endif
+
+    // Kernel power_supply is the fallback for devices without a useful D-Bus
+    // battery source.
+    PollSysfsPowerSupply(ctx);
 
     // Tier 4: Standard HID Battery Descriptor fallback
     PollGenericHid(ctx);
