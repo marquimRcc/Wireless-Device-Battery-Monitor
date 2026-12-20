@@ -35,6 +35,7 @@
 // against a Quantum 650 Wireless on its 2.4 GHz dongle; the other models use the same code path there.
 #include "drivers.h"
 
+
 namespace {
 
 constexpr USHORT kVid = 0x0ECB;
@@ -96,7 +97,8 @@ void PollHidv1(PollContext& ctx) {
         if (ctx.IsClaimed(kVid, m.pid)) continue;
         for (const auto* c : ctx.Find(kVid, m.pid, [&m](const HidColl& c) {
                  return c.iface == m.iface && c.featLen() >= 2 &&
-                        (m.page == 0 || (c.page() == m.page && c.usage() == 0));
+                        (m.page == 0 || (c.page() == m.page &&
+                            (c.usage() == 0 || (m.pid == 0x2047 && c.usage() == 1))));
              })) {
             HidDev d;
             BYTE linked = 0, percent = 0;
@@ -110,7 +112,12 @@ void PollHidv1(PollContext& ctx) {
             };
             // hidraw feature ioctls require a read/write handle on Linux, even
             // though these GET reports are logically read-only.
-            if (!d.Open(*c) || !get(0x68, linked) || linked != 1 || !get(0x49, percent) || percent > 100) continue;
+            bool opened = d.Open(*c);
+            bool gotLink = opened && get(0x68, linked);
+            bool gotBattery = gotLink && get(0x49, percent);
+            if (!opened || !gotLink ||
+                ((m.pid != 0x2047) && linked != 1) ||
+                !gotBattery || percent > 100) continue;
             DeviceStatus s;
             s.key = L"jbl:" + Hex4(m.pid);
             s.name = m.name;
