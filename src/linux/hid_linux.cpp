@@ -323,6 +323,11 @@ bool HidDev::GetFeatureByte(BYTE reportId, BYTE& value) {
 
 std::wstring HidProduct(const HidColl& c) { return c.product; }
 
+// Linux exposes all top-level collections of a hidraw node through the same
+// device path.  Using that path as the container key mirrors the Windows
+// container identity and prevents duplicate Bluetooth/HID entries.
+std::wstring HidContainer(const std::wstring& path) { return path; }
+
 std::wstring Hex4(USHORT v) {
     wchar_t b[8];
     swprintf(b, 8, L"%04X", v);
