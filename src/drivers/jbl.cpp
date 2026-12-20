@@ -77,6 +77,10 @@ bool GetBattery(HidDev& d, BYTE& info) {
 struct Hidv1Model { USHORT pid; int iface; USHORT page; const wchar_t* name; };  // page 0 = any collection
 constexpr Hidv1Model kHidv1Models[] = {
     { 0x206B, 3, 0x0001, L"JBL Quantum 350 Wireless" },
+    // Linux-visible Quantum 350 receiver revision (0ECB:2047), reported by
+    // the JBL Quantum350 Wireless dongle on Regata OS. It exposes the same
+    // HIDV1 feature protocol on interface 1 / Generic Desktop usage 1.
+    { 0x2047, 1, 0xFF00, L"JBL Quantum 350 Wireless" },
     { 0x205C, 5, 0, L"JBL Quantum 610 Wireless" },
     { 0x2115, 5, 0x0001, L"JBL Quantum 360 Wireless" },
     { 0x2069, 5, 0, L"JBL Quantum 810 Wireless" },  // its interface 5 collection is FF13:0001
@@ -104,7 +108,9 @@ void PollHidv1(PollContext& ctx) {
                 v = r[1];
                 return true;
             };
-            if (!d.OpenReadOnly(*c) || !get(0x68, linked) || linked != 1 || !get(0x49, percent) || percent > 100) continue;
+            // hidraw feature ioctls require a read/write handle on Linux, even
+            // though these GET reports are logically read-only.
+            if (!d.Open(*c) || !get(0x68, linked) || linked != 1 || !get(0x49, percent) || percent > 100) continue;
             DeviceStatus s;
             s.key = L"jbl:" + Hex4(m.pid);
             s.name = m.name;
