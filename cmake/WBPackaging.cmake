@@ -2,11 +2,11 @@
 #   cpack -G DEB   /   cpack -G RPM   /   cpack -G TGZ
 
 set(CPACK_PACKAGE_NAME "wireless-device-battery-monitor")
-set(CPACK_PACKAGE_VENDOR "Wireless Device Battery Monitor contributors")
+set(CPACK_PACKAGE_VENDOR "marquimRcc and Wireless Device Battery Monitor contributors")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Battery monitor for wireless devices (GTK4 Linux port)")
 set(CPACK_PACKAGE_VERSION "${WB_VERSION}")
-set(CPACK_PACKAGE_CONTACT "https://github.com/WCHSoftGroup/Wireless-Device-Battery-Monitor")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/WCHSoftGroup/Wireless-Device-Battery-Monitor")
+set(CPACK_PACKAGE_CONTACT "https://github.com/marquimRcc/Wireless-Device-Battery-Monitor")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/marquimRcc/Wireless-Device-Battery-Monitor")
 
 set(CPACK_GENERATOR "TGZ;DEB;RPM")
 set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${WB_VERSION}-${CMAKE_SYSTEM_PROCESSOR}")
@@ -25,7 +25,6 @@ set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
     "libgtk-4-1, libcairo2, libglib2.0-0")
-set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "can-utils")
 set(CPACK_DEBIAN_FILE_NAME "DEB-DEFAULT")
 
 # RPM

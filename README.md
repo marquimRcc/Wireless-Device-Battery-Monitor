@@ -494,6 +494,39 @@ just lose the extra headsets.
 
 ## Linux
 
+### Regata OS
+
+The Linux port is suitable for Regata OS, including KDE Plasma sessions. The recommended
+installation path is the CMake package, which installs the tray application, desktop launcher,
+icon and HID udev rule:
+
+```bash
+sudo dnf install gcc-c++ cmake ninja-build pkgconf-pkg-config gtk4-devel cairo-devel
+cmake -S . -B build-regata -G Ninja \
+  -DWB_BUILD_LINUX=ON -DWB_BUILD_WINDOWS=OFF -DWB_BUILD_TESTS=ON \
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build build-regata
+ctest --test-dir build-regata --output-on-failure
+sudo cmake --install build-regata --prefix /usr
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+After logging in again, the application can be started with `wireless-battery` or from the
+desktop menu. The udev rule is installed system-wide so vendor HID protocols can be queried by
+the active desktop user; the application itself continues to run as the user and does not need a
+background service.
+
+For a distributable RPM/TGZ artifact, use:
+
+```bash
+cpack --config build-regata/CPackConfig.cmake -B dist
+```
+
+The package metadata is intentionally distribution-neutral while the runtime uses standard Linux
+interfaces (`hidraw`, UPower, BlueZ and `/sys/class/power_supply`), so the same build can be
+validated on Regata OS and other RPM-based distributions.
+
 A Linux build sits alongside the Windows app. It runs the same vendor drivers, in the same order, with a
 hidraw-based HID backend and a GTK4 StatusNotifierItem tray icon; the Windows code path is unchanged.
 On top of the vendor drivers it reads ATK RS7 / N9 mice over `/dev/ttyACM*`, Samsung Galaxy Buds and
